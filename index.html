@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nusantara Rasa — Jelajah Makanan Daerah Indonesia</title>
+  <meta name="description" content="Website modern bertema ungu untuk mengenal makanan khas daerah Indonesia lengkap dengan sejarah singkat dan penjelasan detail." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0f0a1f;            /* dasar gelap lembut */
+      --surface: #15102b;       /* panel */
+      --primary: #7c3aed;       /* ungu utama */
+      --primary-600:#6d28d9;
+      --primary-400:#a78bfa;
+      --primary-300:#c4b5fd;
+      --muted: #a6a0b8;
+      --text: #ebe7ff;
+      --glass: rgba(255,255,255,.08);
+      --gradient: radial-gradient(1200px 600px at 10% 10%, rgba(124,58,237,.35), transparent 60%),
+                  radial-gradient(800px 500px at 90% 20%, rgba(167,139,250,.25), transparent 60%),
+                  linear-gradient(180deg, rgba(20,12,45,.6), rgba(15,10,31,1));
+      --shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.04);
+      --radius-2xl: 20px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family:'Poppins',system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Helvetica,Arial,sans-serif;
+      color:var(--text); background: var(--bg);
+      background-image: var(--gradient);
+      overflow-x:hidden;
+    }
+
+    /* ====== Utilities ====== */
+    .container{width:min(1100px, 92%); margin-inline:auto}
+    .btn{display:inline-flex; align-items:center; gap:.6rem; padding:.9rem 1.1rem; border-radius:14px; text-decoration:none; color:#fff; background:linear-gradient(135deg,var(--primary),var(--primary-400)); box-shadow:var(--shadow); border:1px solid rgba(255,255,255,.08)}
+    .btn:hover{transform:translateY(-1px); filter:saturate(110%);}
+    .btn.secondary{background:transparent; border:1px solid rgba(167,139,250,.35)}
+    .chip{display:inline-block; padding:.35rem .7rem; border-radius:999px; background:rgba(124,58,237,.18); color:#e9ddff; border:1px solid rgba(124,58,237,.35); font-size:.8rem}
+
+    /* ====== Navbar ====== */
+    header{position:sticky; top:0; z-index:50; backdrop-filter: blur(8px); background:linear-gradient(180deg,rgba(15,10,31,.9),rgba(15,10,31,.55)); border-bottom:1px solid rgba(255,255,255,.06)}
+    .nav{display:flex; align-items:center; justify-content:space-between; padding: .9rem 0}
+    .brand{display:flex; align-items:center; gap:.7rem; font-weight:700; letter-spacing:.5px}
+    .brand svg{width:28px; height:28px}
+    nav ul{display:flex; list-style:none; gap:1rem; margin:0; padding:0}
+    nav a{color:#e9ddff; text-decoration:none; padding:.6rem .8rem; border-radius:12px}
+    nav a:hover{background:rgba(255,255,255,.06)}
+
+    /* ====== Hero ====== */
+    .hero{position:relative; padding: 5rem 0 4rem}
+    .hero .grid{display:grid; grid-template-columns: 1.2fr .8fr; gap:2.2rem; align-items:center}
+    .title{font-size: clamp(2rem, 3.8vw, 3.4rem); line-height:1.12; margin:0 0 1rem; letter-spacing:.3px}
+    .subtitle{font-weight:400; color:var(--muted); margin:0 0 2rem}
+    .hero-card{
+      position:relative; border-radius:var(--radius-2xl); background:linear-gradient(180deg, rgba(167,139,250,.18), rgba(124,58,237,.08));
+      border:1px solid rgba(255,255,255,.08); box-shadow:var(--shadow); overflow:hidden;
+    }
+    .hero-card img{width:100%; height:100%; object-fit:cover; display:block; filter:contrast(1.05) saturate(1.08)}
+    .hero-badge{position:absolute; top:14px; left:14px}
+    .hero-stats{position:absolute; right:14px; bottom:14px; display:flex; gap:.6rem}
+    .stat{padding:.55rem .7rem; background:rgba(10,7,25,.65); border:1px solid rgba(255,255,255,.1); border-radius:12px; font-size:.8rem}
+
+    /* ====== Search & Filters ====== */
+    .panel{margin-top:1rem; padding:1rem; border-radius:16px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06)}
+    .filters{display:flex; flex-wrap:wrap; gap:.6rem; align-items:center}
+    .search{flex:1; min-width:220px; display:flex; gap:.5rem}
+    .search input{flex:1; padding:.9rem 1rem; border-radius:12px; border:1px solid rgba(255,255,255,.12); background:#120c28; color:#fff; outline:none}
+
+    /* ====== Cards ====== */
+    .grid-cards{display:grid; grid-template-columns: repeat(3, 1fr); gap:1.2rem; margin:1.2rem 0 2.4rem}
+    .card{position:relative; border-radius:18px; background:linear-gradient(180deg, #140f2e, #100b24); border:1px solid rgba(255,255,255,.06); overflow:hidden; box-shadow:var(--shadow); transition:transform .2s ease}
+    .card:hover{transform: translateY(-3px)}
+    .card .thumb{position:relative; height:190px; overflow:hidden}
+    .card img{width:100%; height:100%; object-fit:cover; display:block}
+    .tag{position:absolute; top:10px; left:10px}
+    .card .content{padding:1rem 1rem 1.1rem}
+    .card h3{margin:.2rem 0 .5rem; font-size:1.1rem}
+    .meta{display:flex; gap:.6rem; flex-wrap:wrap; font-size:.8rem; color:var(--muted)}
+    .desc{color:#dcd6fb; font-size:.95rem; line-height:1.55; margin:.6rem 0 .6rem}
+
+    /* ====== Sections ====== */
+    section{scroll-margin-top:90px}
+    .section-title{display:flex; align-items:center; justify-content:space-between; margin:2.4rem 0 1rem}
+    .section-title h2{margin:0; font-size: clamp(1.4rem, 2.5vw, 2rem)}
+
+    /* ====== Footer ====== */
+    footer{border-top:1px solid rgba(255,255,255,.08); padding:2rem 0; color:var(--muted)}
+
+    /* ====== Responsive ====== */
+    @media (max-width: 980px){
+      .hero .grid{grid-template-columns: 1fr;}
+      .grid-cards{grid-template-columns: repeat(2, 1fr)}
+    }
+    @media (max-width: 640px){
+      .grid-cards{grid-template-columns: 1fr}
+      .nav{gap:1rem}
+      nav ul{display:none}
+    }
+  </style>
+</head>
+<body>
+  <!-- ====== Navbar ====== -->
+  <header>
+    <div class="container nav">
+      <div class="brand" aria-label="Nusantara Rasa">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12 2c2.5 2.3 5.2 4.3 8.1 5.9.7.4 1.2 1.2 1.2 2v1.2c0 5-3.6 9.4-8.6 10.6-.5.1-1 .1-1.5 0C6.2 20.5 2.6 16.1 2.6 11.1V10c0-.8.4-1.6 1.2-2C6.8 6.3 9.5 4.3 12 2Z" fill="url(#g)"/>
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="24" y2="24">
+              <stop stop-color="#a78bfa"/>
+              <stop offset="1" stop-color="#7c3aed"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span>Nusantara Rasa</span>
+      </div>
+      <nav>
+        <ul>
+          <li><a href="#tentang">Tentang</a></li>
+          <li><a href="#kuliner">Kuliner</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ====== Hero ====== -->
+  <section class="hero container">
+    <div class="grid">
+      <div>
+        <p class="chip">Arsip Rasa • Indonesia</p>
+        <h1 class="title">Jelajah Makanan Daerah Indonesia<br/>Ayo cari tau sejarah makanan khas indonesia !! </h1>
+        <p class="subtitle">Temukan cerita di balik setiap hidangan: bahan utama, cara masak, dan sejarah yang membentuk identitas kuliner Nusantara.</p>
+        <div style="display:flex; gap:.6rem; flex-wrap:wrap">
+          <a class="btn" href="#kuliner">Mulai Jelajah</a>
+          <a class="btn secondary" href="#tentang">Pelajari Dulu</a>
+        </div>
+        <div class="panel" style="margin-top:1.2rem">
+          <div class="filters">
+            <div class="search">
+              <input id="search" type="search" placeholder="Cari makanan / daerah / bahan..." aria-label="Cari makanan khas" />
+              <a class="btn secondary" id="clearFilter" href="#">Reset</a>
+            </div>
+            <span class="chip">Rendang</span>
+            <span class="chip">Gudeg</span>
+            <span class="chip">Pempek</span>
+            <span class="chip">Papeda</span>
+            <span class="chip">Coto Makassar</span>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="hero-card" aria-label="Ilustrasi kuliner Nusantara">
+          <span class="chip hero-badge">Warisan Kuliner</span>
+          <img alt="Aneka kuliner Indonesia" src="https://marksel.co.id/site/assets/files/1444/333_1000.jpg"/>
+          <div class="hero-stats">
+            <div class="stat">34 Provinsi</div>
+            <div class="stat">1000+ Resep</div>
+            <div class="stat">Rasa Autentik</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== Tentang ====== -->
+  <section id="tentang" class="container">
+    <div class="section-title">
+      <h2>Tentang Proyek</h2>
+      <span class="chip">Edukasi • Dokumentasi</span>
+    </div>
+    <div class="panel" style="line-height:1.8; color:#ddd7ff">
+      <p><strong>Nusantara Rasa</strong> adalah laman kurasi kuliner yang merangkum makanan khas dari berbagai daerah di Indonesia. Setiap kartu berisi <em>deskripsi singkat</em>, <em>bahan utama</em>, <em>cara pengolahan</em>, serta <em>sejarah ringkas</em> yang menyoroti pengaruh budaya, perdagangan, hingga geografi lokal.</p>
+      <p>Konten ditulis untuk pembaca umum dan pelajar. Anda dapat menggunakan fitur pencarian untuk menyaring sesuai nama makanan, daerah, atau bahan.</p>
+    </div>
+  </section>
+
+  <!-- ====== Kuliner ====== -->
+  <section id="kuliner" class="container">
+    <div class="section-title">
+      <h2>Kuliner Khas Daerah</h2>
+      <small style="color:var(--muted)">Klik kartu untuk melihat detail sejarah & penjelasan</small>
+    </div>
+
+    <div class="grid-cards" id="cards">
+      <!-- Card Template: Duplikat dan sesuaikan data-* untuk filter -->
+
+      <!-- Rendang - Minangkabau -->
+      <article class="card" tabindex="0" data-name="Rendang" data-daerah="Sumatera Barat Minangkabau Padang" data-bahan="daging sapi santan cabai rempah" aria-label="Rendang Minangkabau">
+        <div class="thumb">
+          <img alt="Rendang Padang" src="https://tse3.mm.bing.net/th/id/OIP.jKXNuOrCKRLfEuLTK6-zFgAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"/>
+          <span class="chip tag">Sumatera Barat</span>
+        </div>
+        <div class="content">
+          <h3>Rendang (Minangkabau)</h3>
+          <div class="meta"><span>Teknik: karamelisasi santan (<em>merandang</em>)</span> • <span>Waktu masak: lama</span></div>
+          <p class="desc">Rendang adalah masakan daging yang dimasak perlahan dalam santan dan rempah seperti serai, lengkuas, dan daun jeruk hingga cairan menyusut dan bumbu terkaramelisasi. Teksturnya kering, pekat, dan tahan lama.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Tradisi merantau Minangkabau mendorong kebutuhan makanan yang <em>awet</em>. Teknik memasak lama dengan santan dan rempah bersifat antimikroba sehingga rendang dapat bertahan berhari-hari. Catatan kuliner lokal menyebut hidangan serupa sudah dikenal sejak abad ke-16, dipengaruhi jaringan niaga rempah Sumatra–Melaka. Kini rendang menjadi simbol jamuan kehormatan dan identitas kuliner Padang.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Gudeg - Yogyakarta -->
+      <article class="card" tabindex="0" data-name="Gudeg" data-daerah="Yogyakarta Jogja Jawa Tengah" data-bahan="nangka muda santan gula jawa" aria-label="Gudeg Yogyakarta">
+        <div class="thumb">
+          <img alt="Gudeg Yogyakarta" src="https://cdn.idntimes.com/content-images/community/2022/11/img-20221106-112722-01-5e7f09505567688e0cb6154ede497009-fb7fe85989afe4c0a1336bab32936534_600x400.jpeg"/>
+          <span class="chip tag">Yogyakarta</span>
+        </div>
+        <div class="content">
+          <h3>Gudeg (Yogyakarta)</h3>
+          <div class="meta"><span>Teknik: ungkep santan</span> • <span>Rasa: manis gurih</span></div>
+          <p class="desc">Terbuat dari nangka muda dimasak lama dengan santan, gula jawa, dan rempah, disajikan bersama krecek, ayam, dan telur pindang.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Gudeg berkembang di wilayah Mataram lama. Ketersediaan nangka dan gula kelapa memengaruhi karakter rasa manis khas Jogja. Menjadi makanan populer sejak masa kolonial berkat pedagang kaki lima dan dapur keraton yang memperkenalkan variasi gudeg basah dan kering.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Pempek - Palembang -->
+      <article class="card" tabindex="0" data-name="Pempek" data-daerah="Palembang Sumatera Selatan" data-bahan="ikan tenggiri sagu cuka" aria-label="Pempek Palembang">
+        <div class="thumb">
+          <img alt="Pempek Palembang" src="https://tse2.mm.bing.net/th/id/OIP.Pq_1FAXQ2mshx3n0ERNaBgHaFS?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"/>
+          <span class="chip tag">Sumatera Selatan</span>
+        </div>
+        <div class="content">
+          <h3>Pempek (Palembang)</h3>
+          <div class="meta"><span>Cita rasa: gurih asam pedas</span> • <span>Saus: cuko</span></div>
+          <p class="desc">Olahan ikan giling dan sagu dibentuk kapal selam, lenjer, atau adaan, direbus lalu digoreng. Disajikan dengan kuah <em>cuko</em> asam pedas dari gula aren, cabai, bawang, dan cuka.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Palembang yang berada di jalur perdagangan sungai Musi kaya hasil perikanan. Pempek dipercaya berkembang dari tradisi pengawetan ikan lokal dan pengaruh kuliner Tionghoa pada teknik pengolahan adonan ikan–pati.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Papeda - Papua -->
+      <article class="card" tabindex="0" data-name="Papeda" data-daerah="Papua Maluku Timur" data-bahan="sagu kuah kuning ikan" aria-label="Papeda Papua">
+        <div class="thumb">
+          <img alt="Papeda Papua" src="https://makanan-indonesia.weebly.com/uploads/9/0/0/4/90046471/papeda_orig.jpg"/>
+          <span class="chip tag">Papua</span>
+        </div>
+        <div class="content">
+          <h3>Papeda (Papua & Maluku)</h3>
+          <div class="meta"><span>Pokok: sagu</span> • <span>Tekstur: kenyal seperti gel</span></div>
+          <p class="desc">Bubur sagu transparan disajikan dengan kuah kuning ikan bumbu kunyit dan jeruk nipis. Dimakan dengan cara diputar menggunakan sumpit khusus.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Di wilayah timur, sagu telah menjadi sumber karbohidrat utama jauh sebelum beras dikenal luas. Papeda merefleksikan pengetahuan lokal dalam memanfaatkan hutan sagu dan teknik pengolahan pati, sekaligus keberlanjutan pangan setempat.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Coto Makassar - Sulsel -->
+      <article class="card" tabindex="0" data-name="Coto Makassar" data-daerah="Sulawesi Selatan Makassar" data-bahan="jeroan daging kacang tanah rempah" aria-label="Coto Makassar">
+        <div class="thumb">
+          <img alt="Coto Makassar" src="https://ik.imagekit.io/tk6ir0e7mng/uploads/2022/06/1656133157767.png"/>
+          <span class="chip tag">Sulawesi Selatan</span>
+        </div>
+        <div class="content">
+          <h3>Coto Makassar (Sulawesi Selatan)</h3>
+          <div class="meta"><span>Kuah: rempah & kacang sangrai</span> • <span>Sajian: ketupat/burah</span></div>
+          <p class="desc">Sup daging dan jeroan dengan bumbu rempah kompleks serta kacang tanah sangrai yang dihaluskan, menghasilkan kuah pekat gurih aromatik.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Hidangan jamuan bangsawan Gowa–Tallo yang kemudian menjadi makanan rakyat. Penggunaan kacang tanah diperkaya pengaruh perdagangan rempah dan hasil bumi setempat.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Rawon - Jawa Timur -->
+      <article class="card" tabindex="0" data-name="Rawon" data-daerah="Jawa Timur Surabaya Malang" data-bahan="kluwek daging sapi tauge" aria-label="Rawon Jawa Timur">
+        <div class="thumb">
+          <img alt="Rawon Jawa Timur" src="https://cdn0-production-images-kly.akamaized.net/sGGt35KkzvIUA3cBSDyukOYPFQc=/1200x675/smart/filters:quality(75):strip_icc():format(jpeg)/kly-media-production/medias/1281223/original/030607000_1467613172-rawon-setan.jpg"/>
+          <span class="chip tag">Jawa Timur</span>
+        </div>
+        <div class="content">
+          <h3>Rawon (Jawa Timur)</h3>
+          <div class="meta"><span>Ciri: kuah hitam kluwek</span> • <span>Pelengkap: tauge, telur asin</span></div>
+          <p class="desc">Sup daging berkuah hitam dari biji kluwek yang difermentasi, memberi rasa gurih–pahit khas dengan aroma kacang.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Diduga berasal dari tradisi kuliner Mataraman dengan pemanfaatan kluwek sebagai bumbu pewarna dan perasa. Menyebar luas melalui jalur dagang pesisir utara Jawa.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Soto Betawi - Jakarta -->
+      <article class="card" tabindex="0" data-name="Soto Betawi" data-daerah="Jakarta Betawi" data-bahan="santan susu daging sapi jerohan" aria-label="Soto Betawi">
+        <div class="thumb">
+          <img alt="Soto Betawi" src="https://www.unileverfoodsolutions.co.id/dam/global-ufs/mcos/SEA/calcmenu/recipes/ID-recipes/soups/soto-betawi/main-header.jpg"/>
+          <span class="chip tag">DKI Jakarta</span>
+        </div>
+        <div class="content">
+          <h3>Soto Betawi (Jakarta)</h3>
+          <div class="meta"><span>Kuah: santan/susu</span> • <span>Isi: daging & jerohan</span></div>
+          <p class="desc">Soto dengan kuah gurih dari santan atau campuran susu, kaya rempah seperti kapulaga, kayu manis, dan cengkih.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Muncul dari pertemuan budaya pelabuhan Sunda Kelapa: pengaruh Arab–India pada rempah, serta Tionghoa pada teknik soto. Variasi susu dipopulerkan pada masa kolonial.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Ayam Betutu - Bali -->
+      <article class="card" tabindex="0" data-name="Ayam Betutu" data-daerah="Bali" data-bahan="ayam base genep daun pisang" aria-label="Ayam Betutu Bali">
+        <div class="thumb">
+          <img alt="Ayam Betutu Bali" src="https://www.kooliner.com/blog/wp-content/uploads/2019/11/ayam-betutu-2.jpg"/>
+          <span class="chip tag">Bali</span>
+        </div>
+        <div class="content">
+          <h3>Ayam Betutu (Bali)</h3>
+          <div class="meta"><span>Bumbu: <em>base genep</em></span> • <span>Teknik: panggang/ kukus</span></div>
+          <p class="desc">Ayam dilumuri bumbu lengkap Bali (<em>base genep</em>), dibungkus daun pisang lalu dipanggang/diukus hingga bumbu meresap.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Hidangan upacara dan perayaan, menonjolkan keseimbangan rasa khas Bali. Teknik membungkus daun memberi aroma asap–herbal dan menjaga kelembutan daging.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Bika Ambon - Sumut -->
+      <article class="card" tabindex="0" data-name="Bika Ambon" data-daerah="Medan Sumatera Utara" data-bahan="telur santan gula nira" aria-label="Bika Ambon Medan">
+        <div class="thumb">
+          <img alt="Bika Ambon Medan" src="https://tse1.mm.bing.net/th/id/OIP.SmmgnXOXYyqxvFpYPo6XKAHaE8?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"/>
+          <span class="chip tag">Sumatera Utara</span>
+        </div>
+        <div class="content">
+          <h3>Bika Ambon (Medan)</h3>
+          <div class="meta"><span>Tekstur: bersarang</span> • <span>Rasa: manis legit</span></div>
+          <p class="desc">Kue berpori dengan aroma serai–daun jeruk. Fermentasi adonan menghasilkan rongga sarang khas.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Dipopulerkan di Medan, namanya diyakini terkait kawasan/komunitas "Ambon" setempat, bukan pulau Ambon. Teknik fermentasi memperpanjang daya simpan sekaligus memberi tekstur unik.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Nasi Liwet - Solo -->
+      <article class="card" tabindex="0" data-name="Nasi Liwet" data-daerah="Solo Surakarta Jawa Tengah" data-bahan="beras santan suwiran ayam labu siam" aria-label="Nasi Liwet Solo">
+        <div class="thumb">
+          <img alt="Nasi Liwet Solo" src="https://d1vbn70lmn1nqe.cloudfront.net/prod/wp-content/uploads/2023/10/26084928/Resep-Nasi-Liwet-Khas-Sunda-Anti-Gagal-.jpg"/>
+          <span class="chip tag">Jawa Tengah</span>
+        </div>
+        <div class="content">
+          <h3>Nasi Liwet (Solo)</h3>
+          <div class="meta"><span>Nasi gurih santan</span> • <span>Lauk: areh, ayam suwir</span></div>
+          <p class="desc">Beras dimasak dengan santan dan rempah hingga gurih, disajikan dengan areh kental, ayam suwir, dan sayur labu siam.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Berawal dari dapur tradisional Solo dan berkembang melalui pedagang <em>lesehan</em>. Penggunaan santan mencerminkan pengaruh kuliner pesisir Jawa dan budaya nyayap (mengolah kelapa) setempat.</p>
+          </details>
+        </div>
+      </article>
+
+      <!-- Tinutuan - Manado -->
+      <article class="card" tabindex="0" data-name="Tinutuan" data-daerah="Manado Sulawesi Utara" data-bahan="beras labu jagung sayuran" aria-label="Tinutuan Manado">
+        <div class="thumb">
+          <img alt="Tinutuan Manado" src="https://thumbs.dreamstime.com/b/top-view-traditional-bubur-manado-tinutuan-manadonese-porridge-bowl-262539151.jpg"/>
+          <span class="chip tag">Sulawesi Utara</span>
+        </div>
+        <div class="content">
+          <h3>Tinutuan (Manado)</h3>
+          <div class="meta"><span>Bubur sayur berempah</span> • <span>Pelengkap: sambal roa</span></div>
+          <p class="desc">Bubur campur beras, labu, jagung, dan sayuran hijau. Segar, ringan, namun kaya rasa rempah daun.</p>
+          <details>
+            <summary>Sejarah & Penjelasan</summary>
+            <p>Lahir dari kebun rumah tangga Manado yang melimpah sayuran. Menjadi ikon sarapan kota, menonjolkan cita rasa segar dan pengaruh maritim Sulawesi Utara.</p>
+          </details>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ====== FAQ ====== -->
+  <section id="faq" class="container" style="margin-bottom:2rem">
+    <div class="section-title">
+      <h2>FAQ</h2>
+    </div>
+    <div class="panel">
+      <details>
+        <summary>Apakah informasi sejarah di sini valid?</summary>
+        <p>Penjelasan berupa ringkasan populer dari beragam sumber kuliner & budaya. Untuk penelitian akademik, lengkapi dengan literatur khusus sejarah makanan daerah.</p>
+      </details>
+      <details>
+        <summary>Bisakah saya menambah makanan lain?</summary>
+        <p>Ya. Duplikat elemen <code>&lt;article class="card"&gt;</code>, ubah atribut <code>data-*</code>, gambar, dan teks sesuai kebutuhan.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara kerja fitur pencarian?</summary>
+        <p>Kotak pencarian mencocokkan teks pada nama, daerah, dan bahan (menggunakan atribut <code>data-name</code>, <code>data-daerah</code>, dan <code>data-bahan</code>).</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ====== Footer ====== -->
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; gap:1rem; flex-wrap:wrap">
+      <div>&copy; <span id="year"></span>creat by : miraciel</div>
+      <div>Ikuti jejak rasa: <span class="chip">Tradisi</span> <span class="chip">Budaya</span> <span class="chip">Sejarah</span></div>
+    </div>
+  </footer>
+
+  <!-- ====== Scripts ====== -->
+  <script>
+    // Tahun berjalan
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Smooth scroll untuk anchor
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', e=>{
+        const id = a.getAttribute('href').slice(1);
+        const el = document.getElementById(id);
+        if(el){ e.preventDefault(); el.scrollIntoView({behavior:'smooth'}); }
+      })
+    });
+
+    // Pencarian & filter
+    const q = document.getElementById('search');
+    const clear = document.getElementById('clearFilter');
+    const cards = [...document.querySelectorAll('#cards .card')];
+
+    function applyFilter(){
+      const v = q.value.toLowerCase().trim();
+      cards.forEach(card=>{
+        const hay = (
+          card.dataset.name + ' ' + card.dataset.daerah + ' ' + card.dataset.bahan + ' ' + card.querySelector('.desc').textContent
+        ).toLowerCase();
+        const show = hay.includes(v);
+        card.style.display = show ? '' : 'none';
+      });
+    }
+    q.addEventListener('input', applyFilter);
+    clear.addEventListener('click', e=>{ e.preventDefault(); q.value=''; applyFilter(); });
+
+    // Aksesibilitas: enter untuk toggle <details> saat fokus di card
+    cards.forEach(card=>{
+      card.addEventListener('keypress', (e)=>{
+        if(e.key==='Enter'){
+          const det = card.querySelector('details');
+          if(det) det.open = !det.open;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
